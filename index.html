@@ -187,4 +187,13 @@ function openTable(n){shut();$('t'+n).classList.add('sel');
  document.body.insertAdjacentHTML('beforeend',`<div id="sheet" onclick="if(event.target==this)shut()"><div role="dialog" aria-label="Table ${n}"><h2>${P[n-1][2]=='d'?'Dastarkhwan':'Table'} ${n}</h2><p>${L[state(n)]}${o.length?`, ${o.length} open order(s), ₹${due}`:''}</p>${b('Take order',`pick(${n})`,'hot')}${b('View cart',`pick(${n});go('cart')`)}${o.some(x=>x.st<2)?b('See order status',"go('orders')"):''}${state(n)!='free'&&o.every(x=>x.st==2)?b('Clear table',`clearTable(${n})`):''}${b('Close','shut()')}</div></div>`)}
 function clearTable(n){S.left=S.left||{};S.left[n]={p:(S.sit||{})[n]||[],t:Date.now()};delete S.carts[n];if(S.sit)delete S.sit[n];S.orders.forEach(o=>{if(o.table==n)o.closed=true});if(S.table==n)S.table=0;shut();render()}
 render();
-</script></body></html>
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+</body></html>
