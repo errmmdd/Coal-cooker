@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coal Cooker</title>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Karla:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f7ecd2;--card:#fffaec;--ink:#201b16;--green:#0e4239;--chilli:#c93620;--gold:#f5ad1f;--line:#cdb98e;--veg:#23823a;--non:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper) radial-gradient(#0000000d 1px,transparent 1px) 0 0/9px 9px;color:var(--ink);font:16px/1.45 Karla,system-ui,sans-serif;padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Shrikhand,Georgia,serif;font-weight:400}
+header{background:var(--green);color:var(--paper);padding:calc(14px + env(safe-area-inset-top)) 14px 18px;display:flex;align-items:center;gap:12px;border-bottom:6px double var(--gold)}
+header svg{width:82px;flex:none}h1{font-size:clamp(27px,8vw,48px);line-height:1.25;color:var(--gold);text-shadow:2px 2px 0 var(--chilli);flex:1}
+main{max-width:720px;margin:auto;padding:16px 14px}
+h2{font-size:27px;color:var(--green);margin:14px 0 10px}h3{font-size:19px;color:var(--chilli);margin:16px 0 4px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:8px 12px;font-weight:800;min-height:42px;box-shadow:2px 3px 0 var(--ink)}
+button:active{transform:translate(2px,3px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--chilli);outline-offset:2px}
+.hot,button.on{background:var(--gold)}
+#tag{font-size:13px;color:var(--ink)}
+.plan{display:block;width:100%;max-width:520px;margin:auto;background:#000 linear-gradient(#f5ad1f1f 1px,#0000 1px) 0 0/100% 18px;border:3px solid var(--gold);fill:none;stroke:#f5ad1f;stroke-width:.8}
+.plan text{fill:#ffd36b;stroke:none;font:700 10px ui-monospace,Menlo,monospace;text-anchor:middle;letter-spacing:1px}
+.plan .wall{stroke-width:3}.plan .thin{stroke-dasharray:4 3;opacity:.7}
+.tb{cursor:pointer;outline:none}.tb>g{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.plan .top{fill:#000;stroke-width:1.2}.plan .hit{fill:#000;fill-opacity:0;stroke:none}.plan .tb text{font-size:13px}.plan .tb .st{font-size:8px}
+.tb.cart .top{fill:#8a5d00}.tb.cook .top{fill:#c93620;animation:blink 1.4s infinite}.tb.done .top{fill:#1d7a34}
+.tb.sel>g,.tb:focus-visible>g{transform:scale(1.18)}.tb.sel .top,.tb:focus-visible .top{stroke:#fff;stroke-width:2}
+@keyframes blink{50%{opacity:.55}}
+.key{display:flex;justify-content:center;gap:14px;font-size:13px;margin:10px}.key span:before{content:"●";color:var(--c);margin-right:4px}
+#sheet{position:fixed;inset:0;z-index:5;background:#0008;display:flex;align-items:end;animation:fade .2s}
+#sheet>div{width:100%;max-width:500px;margin:auto auto 0;background:var(--paper);border-top:6px solid var(--gold);border-radius:28px 28px 0 0;padding:6px 18px calc(22px + env(safe-area-inset-bottom));animation:up .4s cubic-bezier(.2,1.4,.4,1)}
+#sheet button{display:block;width:100%;margin-top:12px;animation:up .45s both}
+#sheet button:nth-of-type(2){animation-delay:.06s}#sheet button:nth-of-type(3){animation-delay:.12s}#sheet button:nth-of-type(4){animation-delay:.18s}
+@keyframes up{from{transform:translateY(60px);opacity:0}}@keyframes fade{from{opacity:0}}
+.tools{position:sticky;top:0;z-index:2;background:var(--paper);padding:env(safe-area-inset-top) 0 8px}
+input{width:100%;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:10px 14px;margin:8px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 5px}.chips button{white-space:nowrap}
+section{scroll-margin-top:170px;background:var(--card);border:2px solid var(--green);outline:2px solid var(--green);outline-offset:3px;border-radius:6px;padding:4px 12px 12px;margin:0 3px 22px}
+section h2{text-align:center}
+.item{display:flex;align-items:center;gap:7px;padding:8px 0;min-height:58px}
+.dot{width:12px;height:12px;flex:none;border:2px solid var(--veg);background:radial-gradient(var(--veg) 40%,#0000 45%)}
+.dot.n{border-color:var(--non);background:radial-gradient(var(--non) 40%,#0000 45%)}
+.name{font-weight:800;min-width:0}.lead{flex:1;min-width:8px;border-bottom:3px dotted var(--line)}
+.price{font-weight:800;color:var(--chilli);white-space:nowrap;text-align:right}
+.qty{display:flex;align-items:center;gap:5px;flex:none}.qty button{width:34px;min-height:36px;padding:0}
+.add{width:64px;flex:none;background:var(--green);color:var(--paper)}
+.card{background:var(--card);border:2px solid var(--ink);box-shadow:4px 5px 0 #0e423955;padding:14px;margin-bottom:16px;border-radius:6px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.total{border-top:2px dashed var(--ink);margin-top:8px;font-size:21px;font-weight:800;color:var(--chilli)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0;font-size:12px;text-align:center}
+.steps div{border-top:7px solid var(--line);padding-top:4px}.steps .done{border-color:var(--chilli);font-weight:800}.ready .steps .done{border-color:var(--veg)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.stats .card{margin:0}.stats b{display:block;font:30px Shrikhand,serif;color:var(--green)}
+.wide{width:100%}.muted{opacity:.75;font-size:14px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--green);border-top:4px solid var(--gold);padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:3}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-width:720px;margin:auto}nav button{padding:6px 0;font-size:11px}
+#bar{width:100%;max-width:720px;display:flex;justify-content:space-between;margin:0 auto 9px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.steam{opacity:0;animation:steam 1.2s infinite}@keyframes steam{20%{opacity:.8}to{transform:translateY(-18px);opacity:0}}
+.c1{transform:translate(72px,102px) rotate(-90deg)}.c2{transform:translate(72px,66px)}
+.c1.go{animation:c1 20s linear infinite}.c2.go{animation:c2 20s linear infinite}
+@keyframes c1{0%,30%{transform:translate(72px,102px) rotate(-90deg)}34%,66%{transform:translate(72px,146px) rotate(-90deg)}68%{transform:translate(72px,146px) rotate(48deg)}73%{transform:translate(108px,114px) rotate(48deg)}74%{transform:translate(108px,114px) rotate(0deg)}78%{transform:translate(108px,74px) rotate(0deg)}80%,86%{transform:translate(108px,74px) rotate(90deg)}88%{transform:translate(108px,74px) rotate(180deg)}92%{transform:translate(108px,114px) rotate(180deg)}93%{transform:translate(108px,114px) rotate(252deg)}97%,100%{transform:translate(72px,102px) rotate(270deg)}}
+@keyframes c2{0%,40%{transform:translate(72px,66px) rotate(0deg)}43%{transform:translate(72px,66px) rotate(125deg)}49%,54%{transform:translate(100px,115px) rotate(90deg)}57%{transform:translate(100px,115px) rotate(-30deg)}64%,100%{transform:translate(72px,66px) rotate(0deg)}}
+.carry,.hold{opacity:0}
+.c1.go .work{animation:c1w 20s step-end infinite}.c1.go .hold{animation:c1h 20s step-end infinite}.c1.go .carry{animation:c1c 20s step-end infinite}
+@keyframes c1w{0%{opacity:1}68%{opacity:0}97%{opacity:1}}@keyframes c1h{0%{opacity:0}68%{opacity:1}97%{opacity:0}}@keyframes c1c{0%{opacity:0}68%{opacity:1}83%{opacity:0}}
+.c2.go .work{animation:c2w 20s step-end infinite}.c2.go .hold{animation:c2h 20s step-end infinite}.c2.go .carry{animation:c2c 20s step-end infinite}
+@keyframes c2w{0%{opacity:1}41%{opacity:0}64%{opacity:1}}@keyframes c2h{0%{opacity:0}41%{opacity:1}64%{opacity:0}}@keyframes c2c{0%{opacity:0}52%{opacity:1}64%{opacity:0}}
+.flame{animation:flame .3s infinite alternate}@keyframes flame{from{opacity:.35}to{opacity:.9}}
+.toss{animation:toss .6s ease-in-out infinite alternate}@keyframes toss{to{transform:translate(2px,-4px)}}
+.leave{animation:leave 1.4s ease-in forwards}@keyframes leave{to{transform:translateY(-16px);opacity:0}}
+</style></head><body>
+<header><svg viewBox="0 0 100 100" role="img" aria-label="Coal Cooker logo"><circle cx="50" cy="50" r="48" fill="#f7ecd2" stroke="#f5ad1f" stroke-width="4"/><path d="M50 8C68 24 62 29 57 40H42C33 29 46 24 50 8Z" fill="#c93620"/><path d="M50 23c9 8 6 13 3 17h-7c-5-6 1-10 4-17Z" fill="#f5ad1f"/><path d="M27 44h46v5H27zM30 51h40c0 18-8 24-20 24S30 69 30 51Z" fill="#0e4239"/><path d="M30 55c-12-2-12 11 3 9M70 55c12-2 12 11-3 9" fill="none" stroke="#0e4239" stroke-width="4"/><path d="M21 84l8-9 13 3 2 10-15 3zM43 80l12-4 9 7-4 10-15-2zM64 78l11-3 8 8-7 8-11-4z" fill="#201b16"/><path d="M29 79l8 6M51 80l5 8M70 79l5 7" stroke="#f5ad1f" stroke-width="2.5"/></svg><h1>Coal<br>Cooker</h1><button id="tag" onclick="go('tables')"></button></header>
+<main id="app"></main>
+<footer><button id="bar" class="hot" onclick="go('cart')" hidden></button><nav id="nav"></nav></footer>
+<script>
+// [category, type (v/n), "name|price;..."]
+const M=[
+['Starters','n',"Crispy Chicken|299;Chicken arabian toast|439;Chicken Lassuni|259;Garlic Chicken|230;Chicken Malai|399;Masala Chicken|250;Chicken sticks|299"],
+['Starters','v',"Masala Papad|99;Plain Papad|69;Coal Coocker special papad|239;Paneer Fried|40;Butter Papad|80;Garlic Papad|100;Manchurian Balls|159;Cheese Balls|130"],
+['Soups','n',"Paaya Soup|399;Manchow soup|159;Nalli Soup|359"],
+['Soups','v',"Tomato Soup|200;Corn Soup|99;Sweet corn Soup|150;Potato Soup|129;Dal Mix Soup|239;Coal Coocker veg soup|299"],
+['Main Course','n',"Chicken Angara|250;Butter Chicken|149;Chicken egg gravy|199;Coal Coocker special gravy|400;Mystery gravy|As per your gravy;Green Chicken|399;Red Chicken|320;Malai Chicken|459;Hot Chicken|499;egg gravy|139;Shahi Chicken Kadhai|345"],
+['Main Course','v',"Palak Paneer|159;Matar Paneer|129;Paneer|100;Potato gravy|89;Bhindi|99;eggplant|85;lady finger|99;Foodies favourite veg|129"],
+['Desserts','v',"Kunafa|199;Shahi tukda|99;Siwain|109;Gajar ka halwa (1bowl)|156;Doodi ka halwa (louki)|70"],
+['Sweets','v',"Kaju katli (1 box)|60;Gulab jamun (5 pc)|109;Peda (5pc)|20;Peda (1box)|50;Rasgullah (5pc)-(9pc)|09;Laddu (1 box)|15;Kala khand|99;Jalebi (1plate)|120;Malpua* (1plate)|50;Malpua* (Parcel) (total)|100"],
+['Juices and Milkshakes','v',"Nimbu Pani|15;Nimbu Pani (sweet)|40;Apple Juice|89;Orange Juice|79;Mango Milkshake+Strawberry|159;Mango Milkshake|139;Strawberry Milkshake|169;Chocolate Milkshake|149;Banana Milkshake|129;Strawberry Milkshake + Mango|139;Banana Milkshake + Chocolate|149"]];
+const items=[],cats=[...new Set(M.map(m=>m[0]))];
+M.forEach(([c,t,s])=>s.split(';').forEach(x=>{const[n,p]=x.split('|');items.push({id:items.length,c,t,n,p})}));
+let S={table:0,carts:{},orders:[],no:1},view='tables',filter='',q='';
+try{S=JSON.parse(localStorage.coalCooker)||S}catch(e){}
+const $=id=>document.getElementById(id),cart=()=>S.carts[S.table]||(S.carts[S.table]={});
+const save=()=>{try{localStorage.coalCooker=JSON.stringify(S)}catch(e){}};
+const num=p=>isNaN(p)?0:+p,show=p=>isNaN(p)?p:'₹'+p;
+const lines=()=>Object.entries(cart()).map(([i,k])=>({...items[i],k}));
+const sum=l=>l.reduce((a,x)=>a+num(x.p)*x.k,0),count=l=>l.reduce((a,x)=>a+x.k,0);
+const unpriced=l=>l.some(x=>isNaN(x.p))?'<p class="muted">Mystery gravy is priced as per your gravy and is not in this total.</p>':'';
+const ctl=i=>{const k=cart()[i]||0;return k?`<span class="qty"><button aria-label="Remove one" onclick="add(${i},-1)">−</button><b>${k}</b><button aria-label="Add one" class="hot" onclick="add(${i},1)">+</button></span>`:`<button class="add" onclick="add(${i},1)">Add</button>`};
+const row=x=>`<div class="item"><i class="dot ${x.t=='n'?'n':''}" title="${x.t=='n'?'Non-veg':'Veg'}"></i><span class="name">${x.n}</span><span class="lead"></span><span class="price" ${isNaN(x.p)?'style="white-space:normal;max-width:80px;font-size:13px"':''}>${show(x.p)}</span>${ctl(x.id)}</div>`;
+function list(){
+ const f=items.filter(x=>(!filter||x.t==filter)&&x.n.toLowerCase().includes(q.toLowerCase()));
+ $('list').innerHTML=cats.map((c,i)=>{const g=f.filter(x=>x.c==c);if(!g.length)return'';
+  return`<section id="c${i}"><h2>${c}</h2>${['n','v'].map(t=>{const a=g.filter(x=>x.t==t);return a.length?`<h3>${t=='n'?'Non-veg':'Veg'}</h3>`+a.map(row).join(''):''}).join('')}${c=='Sweets'?'<p class="muted">*This sweet has an extra fee for parcel</p>':''}</section>`}).join('')||'<p>No dishes match. Try another word or filter.</p>';
+}
+const V={
+tables:()=>`<h2>Tap a table</h2>${plan()}<div class="key"><span style="--c:#b57d05">Choosing</span><span style="--c:var(--chilli)">Cooking</span><span style="--c:var(--veg)">Prepared</span></div>`,
+summary:()=>{const o=S.orders,all=o.flatMap(x=>x.l),d={},t={};all.forEach(x=>d[x.n]=(d[x.n]||0)+x.k);o.forEach(x=>t[x.table]=(t[x.table]||0)+sum(x.l));
+ const rows=(a,f)=>a.length?a.map(f).join(''):'<p class="muted">Place an order to see this.</p>';
+ return`<h2>Order summary</h2><div class="stats">${[['Total orders',o.length],['Items ordered',count(all)],['Order value','₹'+sum(all)],['Still cooking',o.filter(x=>x.st<2).length]].map(([a,b])=>`<div class="card">${a}<b>${b}</b></div>`).join('')}</div><div class="card"><h3>By table</h3>${rows(Object.entries(t),([n,v])=>`<div class="row"><span>Table ${n}</span><b>₹${v}</b></div>`)}</div><div class="card"><h3>Dishes ordered</h3>${rows(Object.entries(d).sort((a,b)=>b[1]-a[1]),([n,k])=>`<div class="row"><span>${n}</span><b>× ${k}</b></div>`)}</div>${unpriced(all)}`},
+menu:()=>`<div class="tools"><input aria-label="Search dishes" placeholder="Search dishes" value="${q.replace(/"/g,'&quot;')}" oninput="q=this.value;list()"><div class="chips">${[['','All'],['v','Veg only'],['n','Non-veg only']].map(([v,l])=>`<button class="${filter==v?'on':''}" onclick="filter='${v}';render()">${l}</button>`).join('')}</div><div class="chips" style="margin-top:8px">${cats.map((c,i)=>`<button onclick="$('c${i}')?.scrollIntoView({behavior:'smooth'})">${c}</button>`).join('')}</div></div><div id="list"></div>`,
+cart:()=>{const l=lines();if(!l.length)return`<h2>Your cart is empty</h2><button class="hot wide" onclick="go('menu')">Browse the menu</button>`;
+ return`<h2>Table ${S.table||'not chosen'}</h2><div class="card">${l.map(row).join('')}</div><div class="card"><h3 style="margin-top:0">Bill details</h3>${l.map(x=>`<div class="row"><span>${x.n}<br><span class="muted">${x.k} × ${show(x.p)}</span></span><b>${isNaN(x.p)?'As priced':'₹'+num(x.p)*x.k}</b></div>`).join('')}<div class="row total"><span>Total (${count(l)} items)</span><span>₹${sum(l)}</span></div>${unpriced(l)}</div><button class="hot wide" onclick="place()">${S.table?'Place order':'Choose a table'}</button>`},
+orders:()=>`<h2>Orders</h2>${S.orders.some(o=>o.st<2)?S.orders.filter(o=>o.st<2).reverse().map(o=>`<div class="card ${o.st==2?'ready':''}"><div class="row"><b>Order #${o.no}, Table ${o.table}</b><span class="muted">${o.time}</span></div>${o.l.map(x=>`<div class="row"><span>${x.k} × ${x.n}</span><span>${isNaN(x.p)?x.p:'₹'+x.p*x.k}</span></div>`).join('')}<div class="row total"><span>Total</span><span>₹${sum(o.l)}</span></div>${unpriced(o.l)}<div class="steps">${['Order confirmed','Preparing','Prepared'].map((s,i)=>`<div class="${i<=o.st?'done':''}">${s}</div>`).join('')}</div>${o.st<2?`<button class="wide" onclick="next(${o.no})">${o.st?'Mark as prepared':'Start preparing'}</button>`:''}</div>`).join(''):'<p>No active orders. New orders and their status show here.</p>'}`};
+function render(){
+ $('app').innerHTML=V[view]();if(view=='menu')list();
+ $('tag').textContent=S.table?'Table '+S.table:'Pick table';
+ const l=lines();$('bar').hidden=!l.length||view=='cart';
+ $('bar').innerHTML=`<span>${count(l)} in cart, ₹${sum(l)}</span><span>View cart</span>`;
+ $('nav').innerHTML=[['tables','Tables'],['menu','Menu'],['cart','Cart'],['orders','Orders'],['summary','Summary']].map(([v,t])=>`<button class="${view==v?'on':''}" onclick="go('${v}')">${t}</button>`).join('');
+ save();
+}
+function go(v){shut();view=v;render();scrollTo(0,0)}
+function pick(n){
+ // carry over dishes chosen before a table was picked
+ if(!S.table&&S.carts[0]){S.carts[n]={...S.carts[n],...S.carts[0]};delete S.carts[0]}
+ S.table=n;go('menu')}
+function add(i,d){const c=cart();c[i]=(c[i]||0)+d;if(c[i]<1)delete c[i];const y=scrollY;render();scrollTo(0,y)}
+function place(){
+ if(!S.table)return go('tables');
+ S.orders.push({no:S.no++,table:S.table,st:0,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),l:lines().map(({n,p,k})=>({n,p,k}))});
+ delete S.carts[S.table];go('orders')}
+function next(no){const o=S.orders.find(o=>o.no==no);o.st++;render()}
+// floor plan: [x, y, kind]  b=sofa booth, m=middle table, s=side table
+const P=[...[100,188,276,364].map(y=>[205,y,'m']),[305,140,'b'],[305,275,'b'],[100,320,'b'],...[465,562].flatMap(y=>[[90,y,'d'],[250,y,'d']])];
+const SEATS={d:[[-37,-18,-90],[37,-18,90],[-37,18,-90],[37,18,90]],s:[[0,-30,0],[0,30,180]],m:[[-30,0,-90],[30,0,90]],b:[[-14,-30,0],[14,-30,0],[-14,30,180],[14,30,180]]};
+const pickOne=a=>a[Math.random()*a.length|0];
+S.sit={};
+function guests(n,k,s){S.sit=S.sit||{};
+ if(s=='free'){delete S.sit[n];return''}
+ if(!S.sit[n]){const all=SEATS[k],num=k=='b'||k=='d'?pickOne([2,3,4]):2;
+  S.sit[n]=[...all].sort(()=>Math.random()-.5).slice(0,num).map(p=>[...p,pickOne(['#4aa3df','#e8677d','#62c27a','#b48be0','#f08a3c','#e9e4d6']),pickOne(['#3b2418','#111','#8a5a2b','#b9b2a8']),pickOne(['#f1c7a3','#c98e64','#8d5a3b'])])}
+ return S.sit[n].map(p=>person(p,k)).join('')}
+function person([x,y,a,shirt,hair,skin],k,cls=''){const arm=s=>`<path d="M${9*s} 0Q${11*s} 5 ${8*s} 7" stroke="${shirt}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M${8*s} 7L${4*s} 10" stroke="${skin}" stroke-width="2.8" stroke-linecap="round"/><circle cx="${4*s}" cy="10.5" r="1.9" fill="${skin}"/>`;
+ return`<g transform="translate(${x} ${y}) rotate(${a})" stroke="none"><g class="${cls}">${k=='d'?'<ellipse cx="-6" cy="5" rx="7" ry="3.8" transform="rotate(30 -6 5)" fill="#3d4a6b"/><ellipse cx="6" cy="5" rx="7" ry="3.8" transform="rotate(-30 6 5)" fill="#3d4a6b"/>':''}${arm(-1)}${arm(1)}<path d="M-11 0C-11-6-5-6 0-6S11-6 11 0C11 4 5 4 0 4S-11 4-11 0Z" fill="${shirt}"/><circle cx="-5.6" cy="0" r="1.5" fill="${skin}"/><circle cx="5.6" cy="0" r="1.5" fill="${skin}"/><circle r="5.8" fill="${skin}"/><ellipse cy="5.6" rx="1.2" ry="1.5" fill="${skin}"/><path d="M-6 1C-7-8 7-8 6 1Q3 3 0 2.5T-6 1Z" fill="${hair}"/></g></g>`}
+function leaving(n,k){const l=(S.left||{})[n];if(!l)return'';const e=(Date.now()-l.t)/1000;
+ return e<1.5?l.p.map(p=>`<g style="pointer-events:none">${person(p,k,'leave')}</g>`).join(''):''}
+const chair=([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-10" y="-8" width="20" height="17" rx="3"/><path d="M-10-4H10M-6-4V9M6-4V9"/></g>`;
+const sofa=y=>`<rect x="-31" y="${y-11}" width="62" height="22" rx="6"/><path d="M-24 ${y+(y<0?-5:5)}H24M0 ${y-(y<0?5:11)}v16M-24 ${y-11}v22M24 ${y-11}v22"/>`;
+function table([x,y,k],i){const n=i+1,s=state(n);
+ const seats=k=='d'?SEATS.d.map(([a,b])=>`<rect x="${a-9}" y="${b-13}" width="18" height="26" rx="7"/>`).join(''):k=='b'?sofa(-32)+sofa(32):SEATS[k].map(chair).join('');
+ const top=k=='d'?'<rect class="top" x="-23" y="-38" width="46" height="76" rx="3"/><path d="M-18-33H18V33H-18Z" stroke-dasharray="3 3"/><circle cy="-21" r="8"/><circle cy="-21" r="4" fill="#f08a3c" stroke="none"/><circle cy="21" r="8"/><circle cy="21" r="4" fill="#5fbf5a" stroke="none"/>':k=='b'?'<rect class="top" x="-24" y="-14" width="48" height="28" rx="3"/>':'<circle class="top" r="15"/>';
+ const [w,ht]=k=='d'?[100,84]:k=='b'?[72,92]:k=='m'?[84,48]:[48,88];
+ return`<g transform="translate(${x} ${y})"><g id="t${n}" class="tb ${s}" role="button" tabindex="0" aria-label="Table ${n}, ${L[s]}" onclick="openTable(${n})" onkeydown="if(event.key=='Enter')openTable(${n})"><g><rect class="hit" x="${-w/2}" y="${-ht/2}" width="${w}" height="${ht}"/>${seats}${guests(n,k,s)}${leaving(n,k)}${top}<text y="5">${n}</text></g></g></g>`}
+const plant=([x,y])=>`<g transform="translate(${x} ${y})"><circle r="10" stroke-dasharray="3 2"/>${[0,72,144,216,288].map(a=>`<circle cy="-4" r="3.5" transform="rotate(${a})"/>`).join('')}</g>`;
+// kitchen staff and waiters
+const man=(shirt,hat)=>`<g stroke="none"><ellipse rx="12" ry="8" fill="${shirt}"/><circle r="7" fill="#c98e64"/>${hat?'<circle cy="-1" r="6.5" fill="#fff"/><circle cy="-2" r="3.5" fill="#ddd"/>':'<path d="M-7 0A7 7 0 0 1 7 0Q0 4-7 0Z" fill="#20130d"/>'}</g>`;
+function crew(){const busy=S.orders.some(o=>o.st<2&&!o.closed),d=`animation-delay:-${Date.now()/1000%20}s`;
+ const flame=y=>busy?`<circle class="flame" cx="36" cy="${y}" r="12" fill="#ff7a1a" stroke="none"/>`:'';
+ const food=y=>`<circle cx="36" cy="${y}" r="8" fill="#555"/><g class="${busy?'toss':''}" stroke="none"><circle cx="33" cy="${y-2}" r="2.5" fill="#f5ad1f"/><circle cx="39" cy="${y}" r="2.5" fill="#d9442f"/><circle cx="35" cy="${y+3}" r="2" fill="#5fbf5a"/></g>${busy?[0,1,2].map(i=>`<circle class="steam" style="animation-delay:${i*.4}s" cx="${30+i*6}" cy="${y-6}" r="3" stroke="#fff"/>`).join(''):''}`;
+ // jointed arm, side 1 = right, -1 = left
+ const arm=(s,cls,tool='')=>`<g transform="scale(${s} 1)"><g class="up ${cls}"><path d="M9 0L13-8" stroke="#f4f1ea" stroke-width="5" stroke-linecap="round"/><g class="fore ${cls}"><path d="M13-8L5-15" stroke="#c98e64" stroke-width="3.2" stroke-linecap="round"/><circle cx="5" cy="-15" r="2.8" fill="#c98e64" stroke="none"/>${tool}</g></g></g>`;
+ const chef=(k,item,left,right)=>`<g class="chef ${k} ${busy?'go':''}" style="${d}"><g class="work" style="${d}">${left}${right}</g><g class="hold" style="${d}">${arm(-1,'')}${arm(1,'')}<g class="carry" style="${d}"><circle cy="-18" r="7" fill="${item}" stroke="#fff"/></g></g>${man('#f4f1ea',1)}</g>`;
+ return (busy?'<circle cx="126" cy="72" r="7" fill="#f5ad1f" stroke="#fff"/>':'')+flame(102)+flame(146)+food(102)+food(146)+chef('c1','#f5ad1f',arm(-1,'grip'),arm(1,'stir','<path d="M5-15L3-25" stroke="#c9a06a" stroke-width="2"/><ellipse cx="3" cy="-27" rx="2.5" ry="3.5" fill="#c9a06a" stroke="none"/>'))+chef('c2','#5fbf5a',arm(-1,'steady'),arm(1,'chop','<path d="M5-15L4-19" stroke="#6b4226" stroke-width="3"/><path d="M4-19L2-29L6-27L6-19Z" fill="#cfd8dc" stroke="none"/>'))}
+const plan=()=>`<svg class="plan" viewBox="0 0 360 646" aria-label="Restaurant floor plan">
+<path class="wall" d="M250 630H14V340M14 290V58L58 14H292Q350 14 350 72V540Q340 630 250 630"/>
+<path class="wall" d="M6 290h16M6 340h16"/>
+<path d="M14 240H96M130 240Q160 240 160 216V84M160 46V14M14 225H96M130 225Q145 225 145 210V84M145 46V14"/>
+<path d="M22 80h34v90H22zM56 20h48v28H56zM116 90h24v50h-24zM116 115h24M116 58h26v28h-26z"/><circle cx="39" cy="102" r="13"/><circle cx="39" cy="146" r="13"/>
+<circle cx="64" cy="34" r="7" fill="#d9442f" stroke="none"/><circle cx="78" cy="31" r="6" fill="#5fbf5a" stroke="none"/><circle cx="90" cy="36" r="6" fill="#f08a3c" stroke="none"/>
+<path d="M170 20H292Q339 20 344 62H170z"/>
+${[[30,262],[30,368]].map(plant).join('')}
+<path d="M268 208H350M268 343H350" stroke-width="3" stroke-dasharray="8 2"/>
+<text x="256" y="35">COUNTER</text><path d="M126 394H20V614H250Q340 614 350 524M170 394H350" stroke-width="2"/><text x="72" y="410">DASTARKHWAN</text><text transform="translate(30 315) rotate(-90)">EXIT</text>
+${crew()}${P.map(table).join('')}</svg>`;
+const L={free:'Free',cart:'Choosing',cook:'Cooking',done:'Ready'};
+function state(n){const o=S.orders.filter(o=>o.table==n&&!o.closed);return o.some(o=>o.st<2)?'cook':Object.keys(S.carts[n]||{}).length?'cart':o.length?'done':'free'}
+function shut(){$('sheet')?.remove();document.querySelector('.sel')?.classList.remove('sel')}
+function openTable(n){shut();$('t'+n).classList.add('sel');
+ const o=S.orders.filter(o=>o.table==n&&!o.closed),due=sum(o.flatMap(x=>x.l));
+ const b=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
+ document.body.insertAdjacentHTML('beforeend',`<div id="sheet" onclick="if(event.target==this)shut()"><div role="dialog" aria-label="Table ${n}"><h2>${P[n-1][2]=='d'?'Dastarkhwan':'Table'} ${n}</h2><p>${L[state(n)]}${o.length?`, ${o.length} open order(s), ₹${due}`:''}</p>${b('Take order',`pick(${n})`,'hot')}${b('View cart',`pick(${n});go('cart')`)}${o.some(x=>x.st<2)?b('See order status',"go('orders')"):''}${state(n)!='free'&&o.every(x=>x.st==2)?b('Clear table',`clearTable(${n})`):''}${b('Close','shut()')}</div></div>`)}
+function clearTable(n){S.left=S.left||{};S.left[n]={p:(S.sit||{})[n]||[],t:Date.now()};delete S.carts[n];if(S.sit)delete S.sit[n];S.orders.forEach(o=>{if(o.table==n)o.closed=true});if(S.table==n)S.table=0;shut();render()}
+render();
+</script></body></html>
