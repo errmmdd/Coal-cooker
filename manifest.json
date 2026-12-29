@@ -1,6 +1,6 @@
 
 {
-  "name": "coalcooker",
+  "name": "My Website App",
   "short_name": "My App",
   "description": "My personal web application",
   "start_url": "./",
